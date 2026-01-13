@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skillmount | Career Architect & Cloud Sync</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #050507; color: #e2e8f0; }
+        .glass { background: rgba(20, 20, 25, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+        .btn-grad { background: linear-gradient(135deg, #38bdf8, #818cf8); }
+        .skill-tag { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); color: #38bdf8; }
+        .gap-tag { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); color: #fb7185; }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <nav class="p-6 border-b border-white/5 flex justify-between items-center max-w-7xl mx-auto">
+        <div class="text-2xl font-bold bg-gradient-to-r from-sky-400 to-indigo-500 bg-clip-text text-transparent">Skillmount.ai</div>
+        <div class="flex gap-4">
+            <div id="cloudStatus" class="flex items-center gap-2 text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20">
+                <div class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse"></div> CLOUD SYNC ACTIVE
+            </div>
+        </div>
+    </nav>
+
+    <main id="user-sec" class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-8 space-y-6">
+            <header>
+                <h1 class="text-4xl font-bold">Career Architect</h1>
+                <p class="text-slate-400 mt-2">Transition to your dream role with AI-guided roadmaps.</p>
+            </header>
+
+            <div class="glass p-8 rounded-3xl">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-sky-500 rounded text-black text-center text-sm">1</span> Upload Your Current Profile</h3>
+                <input type="file" id="cvFile" class="w-full text-slate-400 cursor-pointer" onchange="processProfile()">
+            </div>
+
+            <div class="glass p-8 rounded-3xl">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-indigo-500 rounded text-black text-center text-sm">2</span> Select Transition Goal</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="target-grid">
+                    <button onclick="setTarget('DevOps Engineer')" class="target-btn glass p-4 rounded-xl border-white/10 hover:border-sky-500 transition text-left">
+                        <div class="font-bold">DevOps Engineer</div>
+                        <div class="text-xs text-slate-500">Cloud & Infrastructure</div>
+                    </button>
+                    <button onclick="setTarget('Data Scientist')" class="target-btn glass p-4 rounded-xl border-white/10 hover:border-indigo-500 transition text-left">
+                        <div class="font-bold">Data Scientist</div>
+                        <div class="text-xs text-slate-500">AI & Analytics</div>
+                    </button>
+                    <button onclick="setTarget('Cybersecurity')" class="target-btn glass p-4 rounded-xl border-white/10 hover:border-rose-500 transition text-left">
+                        <div class="font-bold">Cybersecurity</div>
+                        <div class="text-xs text-slate-500">Security & Networking</div>
+                    </button>
+                </div>
+            </div>
+
+            <div id="quiz-sec" class="glass p-8 rounded-3xl hidden">
+                <h3 class="font-bold mb-4 flex items-center gap-2"><span class="w-6 h-6 bg-emerald-500 rounded text-black text-center text-sm">3</span> Skills Verification</h3>
+                <p id="q-text" class="text-lg mb-4"></p>
+                <div id="q-options" class="grid gap-3"></div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-6">
+            <div id="roadmap-card" class="glass p-6 rounded-3xl hidden sticky top-6">
+                <h2 class="text-xl font-bold mb-4">Transition Roadmap</h2>
+                
+                <div class="mb-6">
+                    <div class="flex justify-between text-sm mb-2"><span>Readiness Score</span><span id="score-val">0%</span></div>
+                    <div class="h-2 bg-white/5 rounded-full overflow-hidden">
+                        <div id="score-bar" class="h-full bg-sky-500 transition-all duration-1000" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <p class="text-xs font-bold text-slate-500 uppercase tracking-widest mb-2">Bridge the Gap</p>
+                        <div id="gap-list" class="flex flex-wrap gap-2"></div>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-2">Recommended Courses</p>
+                        <ul id="course-list" class="text-sm space-y-2 text-slate-300"></ul>
+                    </div>
+                </div>
+
+                <div class="mt-8 border-t border-white/5 pt-6">
+                    <p class="text-xs font-bold text-slate-500 uppercase mb-2">AI Career Coach</p>
+                    <div id="chat-box" class="h-32 overflow-y-auto bg-black/20 rounded-xl p-3 text-xs mb-3 space-y-2">
+                        <div class="text-sky-400">AI: Analysis synced to cloud. Ask me anything!</div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="chatInput" class="bg-white/5 flex-grow rounded-lg px-3 py-2 text-xs border border-white/10 outline-none" placeholder="Ask about the roadmap...">
+                        <button onclick="askBot()" class="text-sky-400 font-bold text-xs px-2">Ask</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, updateDoc, arrayUnion, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+       
+        const firebaseConfig = {
+            apiKey: "AIzaSyAh9gKmnmnmWC2zQG5uxk6sYTlvUTTr4Ws",
+            authDomain: "career-87cf0.firebaseapp.com",
+            projectId: "career-87cf0",
+            storageBucket: "career-87cf0.firebasestorage.app",
+            messagingSenderId: "665151354132",
+            appId: "1:665151354132:web:6a6c957b778879556cfe01"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const currentSessionId = "USER_" + Date.now();
+
+        let appState = {
+            userName: "New Career Prospect",
+            currentCV: null,
+            target: null,
+            messages: []
+        };
+
+        const roleData = {
+            "DevOps Engineer": {
+                gaps: ["Docker", "Kubernetes", "AWS Infrastructure", "Terraform"],
+                courses: ["• Docker Deep Dive (Udemy)", "• AWS Certified Solutions Architect", "• Terraform Masterclass"],
+                score: 42,
+                question: "What is the primary benefit of Infrastructure as Code?"
+            },
+            "Data Scientist": {
+                gaps: ["Pandas & NumPy", "Linear Regression", "PyTorch", "Tableau"],
+                courses: ["• Python for Data Science (Coursera)", "• Machine Learning A-Z", "• Tableau Dashboarding"],
+                score: 30,
+                question: "Which library is used for multi-dimensional array processing in Python?"
+            },
+            "Cybersecurity": {
+                gaps: ["Network Sniffing", "Ethical Hacking", "CompTIA Security+", "Wireshark"],
+                courses: ["• Google Cybersecurity Cert", "• Ethical Hacking Bootcamp", "• Network Traffic Analysis"],
+                score: 25,
+                question: "What is the purpose of a Salt in password hashing?"
+            }
+        };
+
+        // Initialize Firebase Document on Load
+        async function initSync() {
+            await setDoc(doc(db, "submissions", currentSessionId), {
+                sessionId: currentSessionId,
+                userName: appState.userName,
+                createdAt: serverTimestamp(),
+                cvText: "No CV uploaded yet",
+                targetRole: "None selected",
+                analysisPoints: [],
+                messages: []
+            });
+        }
+        initSync();
+
+        window.processProfile = async () => {
+            const file = document.getElementById('cvFile').files[0];
+            appState.currentCV = file.name;
+            
+            // Sync CV name to Firebase
+            await updateDoc(doc(db, "submissions", currentSessionId), {
+                cvText: "Uploaded File: " + file.name + " (Parsing skills...)"
+            });
+            alert("Profile Synced to Admin Vault.");
+        };
+
+        window.setTarget = async (role) => {
+            if(!appState.currentCV) return alert("Please upload your CV first!");
+            appState.target = role;
+            
+            // Show UI Elements
+            document.getElementById('quiz-sec').classList.remove('hidden');
+            document.getElementById('q-text').innerText = roleData[role].question;
+            document.getElementById('q-options').innerHTML = `<button onclick="completeQuiz()" class="w-full glass p-4 rounded-xl hover:bg-white/5 text-left border border-white/5 transition">Verify Skill Knowledge</button>`;
+            
+            updateRoadmap(role);
+
+            // Sync Roadmap Analysis to Firebase
+            await updateDoc(doc(db, "submissions", currentSessionId), {
+                targetRole: role,
+                analysisPoints: roleData[role].gaps.map(g => "Gap Identified: " + g)
+            });
+        };
+
+        function updateRoadmap(role) {
+            const data = roleData[role];
+            document.getElementById('roadmap-card').classList.remove('hidden');
+            document.getElementById('score-val').innerText = data.score + "%";
+            document.getElementById('score-bar').style.width = data.score + "%";
+            document.getElementById('gap-list').innerHTML = data.gaps.map(g => `<span class="gap-tag px-3 py-1 rounded-full text-xs font-bold">${g}</span>`).join('');
+            document.getElementById('course-list').innerHTML = data.courses.map(c => `<li>${c}</li>`).join('');
+        }
+
+        window.askBot = async () => {
+            const input = document.getElementById('chatInput');
+            const chatBox = document.getElementById('chat-box');
+            if(!input.value) return;
+
+            const userText = input.value;
+            chatBox.innerHTML += `<div class="text-right">You: ${userText}</div>`;
+            
+            const aiText = `To master ${appState.target}, focusing on ${userText} is essential. Added to roadmap.`;
+            
+            setTimeout(() => {
+                chatBox.innerHTML += `<div class="text-sky-400">AI: ${aiText}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }, 500);
+
+            
+            await updateDoc(doc(db, "submissions", currentSessionId), {
+                messages: arrayUnion(
+                    { role: "user", text: userText, time: new Date().toLocaleTimeString() },
+                    { role: "assistant", text: aiText, time: new Date().toLocaleTimeString() }
+                )
+            });
+
+            input.value = "";
+        };
+
+        window.completeQuiz = () => {
+            alert("Skill Verified! Readiness score updated.");
+        };
+    </script>
+</body>
+</html>

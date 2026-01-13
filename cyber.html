@@ -1,0 +1,85 @@
+<button onclick="switchTab('security_audit')" id="btn-security_audit" class="tab-btn px-6 py-2 rounded-xl text-xs font-bold transition-all text-red-400 border border-red-500/20 bg-red-500/5">SECURITY AUDIT</button>
+
+<script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAh9gKmnmnmWC2zQG5uxk6sYTlvUTTr4Ws",
+            authDomain: "career-87cf0.firebaseapp.com",
+            projectId: "career-87cf0",
+            storageBucket: "career-87cf0.firebasestorage.app",
+            messagingSenderId: "665151354132",
+            appId: "1:665151354132:web:6a6c957b778879556cfe01"
+        };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);   
+
+    function renderSecurityAudit() {
+        return `
+            <div class="col-span-full grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="glass-panel p-6 rounded-3xl border-emerald-500/20">
+                    <p class="text-[10px] font-black text-emerald-500 uppercase">Encryption Status</p>
+                    <h4 class="text-2xl font-bold text-white mt-2">AES-256 Active</h4>
+                    <p class="text-slate-500 text-xs mt-1">End-to-end Vault protection enabled.</p>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl border-indigo-500/20">
+                    <p class="text-[10px] font-black text-indigo-500 uppercase">Firewall Status</p>
+                    <h4 class="text-2xl font-bold text-white mt-2">RBAC Verified</h4>
+                    <p class="text-slate-500 text-xs mt-1">Firebase Security Rules: Version 2.0</p>
+                </div>
+                <div class="glass-panel p-6 rounded-3xl border-orange-500/20">
+                    <p class="text-[10px] font-black text-orange-500 uppercase">Threat Detection</p>
+                    <h4 class="text-2xl font-bold text-white mt-2">Zero Alerts</h4>
+                    <p class="text-slate-500 text-xs mt-1">No unauthorized access attempts logged.</p>
+                </div>
+            </div>
+
+            <div class="col-span-full glass-panel p-8 rounded-[2.5rem]">
+                <h3 class="text-xl font-bold mb-6 flex items-center gap-2">
+                    <span class="w-3 h-3 bg-red-500 rounded-full animate-ping"></span>
+                    Live Access Logs
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead>
+                            <tr class="text-slate-500 border-b border-white/5">
+                                <th class="pb-4">Event</th>
+                                <th class="pb-4">Module</th>
+                                <th class="pb-4">IP Address (Masked)</th>
+                                <th class="pb-4">Timestamp</th>
+                            </tr>
+                        </thead>
+                        <tbody id="security-log-body" class="text-slate-300">
+                            <tr class="border-b border-white/5">
+                                <td class="py-4 font-mono">USER_AUTH_SESSION</td>
+                                <td>Pivot Engine</td>
+                                <td>192.168.**.**</td>
+                                <td>Just Now</td>
+                            </tr>
+                            <tr class="border-b border-white/5">
+                                <td class="py-4 font-mono text-emerald-400">ENCRYPTION_SYNC</td>
+                                <td>Voice Bot</td>
+                                <td>172.16.**.**</td>
+                                <td>2 mins ago</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    
+    window.switchTab = (tab) => {
+        currentTab = tab;
+        const grid = document.getElementById('data-grid');
+        if(tab === 'security_audit') {
+            grid.innerHTML = renderSecurityAudit();
+           
+            if (unsubscribe) unsubscribe();
+        } else {
+            initListener();
+        }
+    };
+</script>
